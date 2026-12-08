@@ -2062,7 +2062,20 @@ window.addEventListener('load',
     './hi.wl');
   xhr.onload = function(x) {
     wl = this.responseText.split('\n');
-    var word = puzzles[todays_utc_date];
+    //var word = puzzles[todays_utc_date];
+    function get_puzzle(date) {
+      if (puzzles[date]) return puzzles[date];
+
+      var words = [...new Set(Object.values(puzzles))];
+      var seed = 0;
+      for (var i = 0; i < date.length; i++) {
+        seed = (seed * 31 + date.charCodeAt(i)) >>> 0;
+      }
+
+      return words[seed % words.length];
+    }
+
+    var word = get_puzzle(todays_utc_date);
 
     if (model_num_guesses.hasOwnProperty(word) && model_num_winners.hasOwnProperty(word)) {
       document.getElementById('model').style.display = 'block';

@@ -1208,6 +1208,19 @@ initial-scale=1">
     '2025-12-30': 'परिणाम'
   };
 
+  function get_puzzle(date) {
+    if (Object.prototype.hasOwnProperty.call(puzzles, date))
+      return puzzles[date];
+
+    var words = [...new Set(Object.values(puzzles))];
+    var seed = 0;
+
+    for (var i = 0; i < date.length; i++) {
+      seed = (seed * 31 + date.charCodeAt(i)) >>> 0;
+    }
+    return words[seed % words.length];
+  }
+  
   var model_num_guesses = {
     'सचिव': 5.0,
     'मामला': 5.0,
@@ -2054,7 +2067,8 @@ window.addEventListener('load',
   var yesterday = new Date(now_utc);
   yesterday.setDate(yesterday.getDate() - 1)
   yesterday = yesterday.getUTCFullYear() + '-' + (yesterday.getUTCMonth() + 1) + '-' + yesterday.getUTCDate();
-  document.getElementById('yesterday').textContent = puzzles[yesterday];
+  // document.getElementById('yesterday').textContent = puzzles[yesterday];
+  document.getElementById('yesterday').textContent = get_puzzle(yesterday);
   // todays_utc_date = '2026-12-17';
 
   var xhr = new XMLHttpRequest();
@@ -2063,18 +2077,6 @@ window.addEventListener('load',
   xhr.onload = function(x) {
     wl = this.responseText.split('\n');
     //var word = puzzles[todays_utc_date];
-    function get_puzzle(date) {
-      if (puzzles[date]) return puzzles[date];
-
-      var words = [...new Set(Object.values(puzzles))];
-      var seed = 0;
-      for (var i = 0; i < date.length; i++) {
-        seed = (seed * 31 + date.charCodeAt(i)) >>> 0;
-      }
-
-      return words[seed % words.length];
-    }
-
     var word = get_puzzle(todays_utc_date);
 
     if (model_num_guesses.hasOwnProperty(word) && model_num_winners.hasOwnProperty(word)) {
